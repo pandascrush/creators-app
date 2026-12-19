@@ -1,7 +1,7 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react';
 import { initialAvailability, initialRequests, initialUpcoming } from './data.js';
 
-const KEY = 'creators-app-state-v1';
+const KEY = 'creators-app-state-v2';
 
 const defaults = {
   // auth / onboarding

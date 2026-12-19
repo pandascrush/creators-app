@@ -1,5 +1,5 @@
 import {
-  Broadcast, Calendar, CaretRight, Clock, Phone, Sparkle, TrendUp, VideoCamera,
+  Bell, Broadcast, Calendar, CaretRight, Clock, Handshake, Phone, Sparkle, TrendUp, VideoCamera, Wallet,
 } from '@phosphor-icons/react';
 import { useCallback, useRef, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
@@ -10,6 +10,7 @@ import { useShell } from '../dashboard/AppShell.jsx';
 import BookingsIntro from './BookingsIntro.jsx';
 import DeclineModal from './DeclineModal.jsx';
 import RequestPanel from './RequestPanel.jsx';
+import ScheduleCallModal from './ScheduleCallModal.jsx';
 import './bookings.css';
 
 const STATS = ['Total live streams', 'Total video calls', 'Total audio calls', 'Total bookings'];
@@ -29,9 +30,21 @@ function BookingsHome() {
   const [panel, setPanel] = useState(null);     // request id
   const [declining, setDeclining] = useState(null); // request id
   const [leaving, setLeaving] = useState(null);
+  const [tab, setTab] = useState('fan');          // 'fan' | 'brand'
+  const [scheduling, setScheduling] = useState(false);
   const { requests, upcoming, callPhase } = state;
 
   const byId = (id) => requests.find((r) => r.id === id);
+  const fanCount = requests.filter((r) => r.audience !== 'brand').length;
+  const brandCount = requests.length - fanCount;
+  const visible = requests.filter((r) => (r.audience === 'brand' ? 'brand' : 'fan') === tab);
+  const pad = (n) => String(n).padStart(2, '0');
+
+  const scheduleCall = (call) => {
+    setScheduling(false);
+    update((s) => ({ upcoming: [...s.upcoming, call].sort((a, b) => a.day - b.day) }));
+    showToast({ text: `Call scheduled · ${call.name} on ${call.dateText}, ${call.startText}` });
+  };
 
   const accept = (id) => {
     const r = byId(id);
@@ -60,7 +73,7 @@ function BookingsHome() {
     update((s) => ({ requests: s.requests.filter((x) => x.id !== id) }));
     showToast({
       tone: 'alt',
-      text: `Request declined · ${r.first} is refunded ${inr(r.price)}`,
+      text: r.price > 0 ? `Request declined · ${r.first} is refunded ${inr(r.price)}` : `Request declined · ${r.first} has been notified`,
       action: { label: 'Undo', onClick: () => update((s) => ({ requests: [...s.requests, r].sort((a, b) => a.day - b.day) })) },
     });
   };
@@ -80,9 +93,14 @@ function BookingsHome() {
           <h1>Bookings</h1>
           <p>Manage 1:1 call requests from fans and brands, and your upcoming calls</p>
         </div>
-        <button type="button" className="btn btn-md btn-light" onClick={() => nav('/bookings/availability')}>
-          <Calendar size={16} /> Manage availability &amp; Pricing
-        </button>
+        <div className="bk-actions">
+          <button type="button" className="btn btn-md btn-light" onClick={() => nav('/bookings/availability')}>
+            <Calendar size={16} /> Manage availability &amp; Pricing
+          </button>
+          <button type="button" className="btn btn-md btn-dark" onClick={() => setScheduling(true)}>
+            <Handshake size={16} /> Schedule a brand call
+          </button>
+        </div>
       </header>
 
       <section className="bk-stats" aria-label="Stats">
@@ -103,6 +121,11 @@ function BookingsHome() {
       <div className="bk-body">
         <div className="bk-left">
           <div className="bk-toggle-row">
+            <div className="aud-toggle" role="tablist" aria-label="Request source">
+              {[['fan', 'Fans'], ['brand', 'Brands']].map(([k, label]) => (
+                <button key={k} type="button" role="tab" aria-selected={tab === k} className={tab === k ? 'on' : ''} onClick={() => setTab(k)}>{label}</button>
+              ))}
+            </div>
             <button type="button" className="past-link" onClick={() => showToast({ tone: 'dark', text: 'Past calls are coming soon', duration: 2200 })}>
               Past calls <CaretRight size={12} />
             </button>
@@ -111,23 +134,25 @@ function BookingsHome() {
           <section className="bk-sec" aria-labelledby="needs">
             <div className="sec-head">
               <span className="cap" id="needs">NEEDS YOUR RESPONSE</span>
-              <span className="count">{requests.length}</span>
+              <span className="count" aria-label="Requests needing a response">{visible.length}</span>
               <span className="note">Unanswered requests expire after 48h, or 2h before the call</span>
             </div>
-            {requests.length === 0 && <div className="empty">You’re all caught up — new call requests will show up here.</div>}
-            {requests.map((r) => (
+            {visible.length === 0 && <div className="empty">You’re all caught up — new call requests from {tab === 'brand' ? 'brands' : 'fans'} will show up here.</div>}
+            {visible.map((r) => (
               <article key={r.id} className={`req ${panel === r.id || declining === r.id ? 'focus' : ''} ${leaving === r.id ? 'leaving' : ''}`}>
                 <div className="req-top">
                   <span className="av24">{r.name[0]}</span>
                   <div className="req-who">
                     <div className="req-name">
                       <b>{r.name}</b>
+                      {r.audience === 'brand' && <span className="chip chip-tint">Brand</span>}
                       <span className="chip chip-white"><TypeIcon type={r.type} size={12} /> {r.type} · {r.duration} min</span>
                     </div>
                     <p className="req-handle">{r.handle} · {r.note}</p>
                   </div>
                   <div className="req-price">
-                    <b>{inr(r.price)}</b>
+                    <b>{r.price > 0 ? inr(r.price) : '₹0'}</b>
+                    {r.barter && <span className="chip chip-tint">Barter-eligible</span>}
                     <span className="chip chip-warn"><Clock size={11} /> Respond in {r.respondIn}</span>
                   </div>
                 </div>
@@ -165,6 +190,25 @@ function BookingsHome() {
         </div>
 
         <aside className="bk-right">
+          <div className="bk-cards">
+            <div className="bk-cards-row">
+              <div className="mini-card" data-testid="card-needs">
+                <p className="k"><Bell size={16} /> Needs your response</p>
+                <p className="v">{pad(requests.length)}</p>
+                <p className="s">{fanCount} from fans · {brandCount} from brands</p>
+              </div>
+              <div className="mini-card" data-testid="card-upcoming">
+                <p className="k"><Calendar size={16} /> Upcoming this week</p>
+                <p className="v">{pad(upcoming.length)}</p>
+                <p className="s">{next ? `Next: ${next.today ? 'Today' : next.dayLabel}, ${startOf(next.time)}` : 'No calls scheduled'}</p>
+              </div>
+            </div>
+            <div className="mini-card wide">
+              <p className="k"><Wallet size={16} /> Earned from calls · Oct</p>
+              <p className="v">₹24,300</p>
+              <p className="s">+18% vs September</p>
+            </div>
+          </div>
           {next && <NextCallCard c={next} phase={next.today ? callPhase : 'scheduled'} onJoin={callPhase === 'live' ? joinNow : openLobby} />}
           <div className="ai-banner">
             <Sparkle size={16} color="var(--icon-primary)" />
@@ -177,6 +221,7 @@ function BookingsHome() {
       {panel && byId(panel) && (
         <RequestPanel r={byId(panel)} onClose={() => setPanel(null)} onAccept={() => accept(panel)} onDecline={() => { const id = panel; setPanel(null); setDeclining(id); }} />
       )}
+      {scheduling && <ScheduleCallModal onClose={() => setScheduling(false)} onSubmit={scheduleCall} />}
       {declining && byId(declining) && (
         <DeclineModal r={byId(declining)} onClose={() => setDeclining(null)} onConfirm={() => confirmDecline(declining)} />
       )}

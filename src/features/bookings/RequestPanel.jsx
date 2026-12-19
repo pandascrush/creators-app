@@ -47,8 +47,8 @@ export default function RequestPanel({ r, onClose, onAccept, onDecline }) {
             <span className="ic"><Wallet size={15} /></span>
             <div className="v">
               <span className="k">Payment</span>
-              <b>{inr(r.price)} paid</b>
-              <span className="s">Held safely until you accept. Refunded to {r.first} automatically if you decline.</span>
+              <b>{r.price > 0 ? `${inr(r.price)} paid` : '₹0 · Barter / no payment'}</b>
+              <span className="s">{r.price > 0 ? `Held safely until you accept. Refunded to ${r.first} automatically if you decline.` : `Nothing to refund. ${r.first} is notified if you decline.`}</span>
             </div>
           </div>
         </div>

@@ -44,18 +44,32 @@ export const TIMEZONES = [
 
 export const initialRequests = [
   {
-    id: 'r1', name: 'Priya Sharma', first: 'Priya', handle: '@priya.wellness', note: 'First-time booking', since: 'Fan since Aug 2026',
+    id: 'r1', audience: 'fan', name: 'Priya Sharma', first: 'Priya', handle: '@priya.wellness', note: 'First-time booking', since: 'Fan since Aug 2026',
     type: 'Video', duration: 30, price: 1500, date: 'Thu, Oct 8', dateShort: 'Thu', day: 8, time: '4:00 – 4:30 PM', start: '4:00 PM',
     respondIn: '22h', conflict: true, avatarBg: '#7A4D8B',
     message: '“Excited to chat about my wellness routine — first time booking! I’d love tips on building a morning habit.”',
     preview: '"Excited to chat about my wellness routine — first time booking!"',
   },
   {
-    id: 'r2', name: 'Rohan Mehta', first: 'Rohan', handle: '@rohan.lifts', note: 'Booked 2 calls before', since: 'Fan since Mar 2026',
+    id: 'r2', audience: 'fan', name: 'Rohan Mehta', first: 'Rohan', handle: '@rohan.lifts', note: 'Booked 2 calls before', since: 'Fan since Mar 2026',
     type: 'Voice', duration: 15, price: 800, date: 'Fri, Oct 9', dateShort: 'Fri', day: 9, time: '11:00 – 11:15 AM', start: '11:00 AM',
     respondIn: '40h', conflict: false, avatarBg: '#D0B229',
     message: '“Quick fitness Q&A, following up on your last reel.”',
     preview: '"Quick fitness Q&A, following up on your last reel."',
+  },
+  {
+    id: 'r3', audience: 'brand', name: 'Nike India', first: 'Nike', handle: '@nike.india', note: 'Barter-eligible', since: 'Brand partner since Sep 2026',
+    type: 'Video', duration: 30, price: 0, date: 'Tue, Oct 6', dateShort: 'Tue', day: 6, time: '3:00 – 3:30 PM', start: '3:00 PM',
+    respondIn: '30h', conflict: false, barter: true,
+    message: '“We’d love to discuss a product-seeding collaboration for the festive campaign. Open to barter or paid.”',
+    preview: '"We’d love to discuss a product-seeding collaboration for the festive campaign."',
+  },
+  {
+    id: 'r4', audience: 'brand', name: 'Zomato', first: 'Zomato', handle: '@zomato', note: 'New brand request', since: 'Brand partner since Aug 2026',
+    type: 'Voice', duration: 15, price: 2000, date: 'Wed, Oct 7', dateShort: 'Wed', day: 7, time: '12:00 – 12:15 PM', start: '12:00 PM',
+    respondIn: '44h', conflict: false,
+    message: '“Quick intro call to talk about a food-series sponsorship.”',
+    preview: '"Quick intro call to talk about a food-series sponsorship."',
   },
 ];
 

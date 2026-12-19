@@ -18,7 +18,7 @@ export default function DeclineModal({ r, onClose, onConfirm }) {
         <div className="dm-head">
           <div className="v">
             <h2 id="dm-title">Decline {r.first}’s request?</h2>
-            <p>{r.date} · {r.start} · {r.type} · {r.duration} min · {inr(r.price)}</p>
+            <p>{r.date} · {r.start} · {r.type} · {r.duration} min · {r.price > 0 ? inr(r.price) : '₹0'}</p>
           </div>
           <button type="button" className="x-btn" onClick={onClose} aria-label="Close" style={{ fontSize: 15 }}>✕</button>
         </div>
@@ -50,7 +50,7 @@ export default function DeclineModal({ r, onClose, onConfirm }) {
           </span>
         </button>
 
-        <p className="dm-info"><Wallet size={14} /> {r.first} gets {r.first === 'Priya' ? 'her' : 'their'} {inr(r.price)} back automatically. The slot opens up for others.</p>
+        <p className="dm-info"><Wallet size={14} /> {r.price > 0 ? `${r.first} gets ${r.first === 'Priya' ? 'her' : 'their'} ${inr(r.price)} back automatically.` : `${r.first} is notified; nothing to refund.`} The slot opens up for others.</p>
 
         <div className="dm-foot">
           <button type="button" className="btn btn-md btn-light" onClick={onClose}>Cancel</button>
